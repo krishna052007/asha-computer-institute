@@ -19,7 +19,7 @@ import {
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-// Your Firebase Configuration
+// Firebase Configuration
 const firebaseConfig = {
   apiKey: "AIzaSyC2QP8vOg4kuMKTLKHFvIV5mds9CtOyAHI",
   authDomain: "asha-computer-institute.firebaseapp.com",
@@ -314,6 +314,54 @@ async function renderAdminTables() {
     `;
   }).join("");
 }
+
+// ---------------- ADMISSION FORM & PRINT SLIP ----------------
+function printAdmissionSlip() {
+  document.body.classList.add("printing-admission");
+  window.print();
+  document.body.classList.remove("printing-admission");
+}
+window.printAdmissionSlip = printAdmissionSlip;
+
+document.getElementById("admissionForm")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const admissionData = {
+    admNo: "ACI-" + Date.now().toString().slice(-5),
+    name: document.getElementById("admName").value.trim(),
+    fatherName: document.getElementById("admFather").value.trim(),
+    mobile: document.getElementById("admMobile").value.trim(),
+    dob: document.getElementById("admDob").value,
+    course: document.getElementById("admCourse").value,
+    batch: document.getElementById("admBatch").value.trim(),
+    address: document.getElementById("admAddress").value.trim(),
+    feePaid: document.getElementById("admFeePaid").value.trim(),
+    date: new Date().toLocaleDateString("en-IN"),
+    session: "2027-28"
+  };
+
+  try {
+    await addDoc(collection(db, "admissions"), admissionData);
+
+    document.getElementById("printAdmissionContent").innerHTML = `
+      <p><strong>Admission No:</strong> ${admissionData.admNo} &nbsp;&nbsp; <strong>Date:</strong> ${admissionData.date}</p>
+      <p><strong>Student Name:</strong> ${admissionData.name}</p>
+      <p><strong>Father's Name:</strong> ${admissionData.fatherName}</p>
+      <p><strong>Date of Birth:</strong> ${admissionData.dob}</p>
+      <p><strong>Mobile No:</strong> ${admissionData.mobile}</p>
+      <p><strong>Course:</strong> ${admissionData.course}</p>
+      <p><strong>Batch Timing:</strong> ${admissionData.batch}</p>
+      <p><strong>Address:</strong> ${admissionData.address}</p>
+      <p><strong>Fee Paid Today:</strong> ₹${admissionData.feePaid}</p>
+    `;
+
+    document.getElementById("printAdmissionArea").classList.remove("hidden");
+    document.getElementById("admissionForm").reset();
+    alert("Admission saved! Ab Print Form button daba kar print nikal lo.");
+  } catch (err) {
+    alert("Save karne mein error: " + err.message);
+  }
+});
 
 // ---------------- AUTO QR VERIFICATION ON PAGE LOAD ----------------
 window.addEventListener("DOMContentLoaded", async () => {
