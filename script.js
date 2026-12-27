@@ -21,7 +21,7 @@ import {
 
 // Your Firebase Configuration
 const firebaseConfig = {
-  apiKey: "AIzaSyC2QP8vOg4kuMKTLKHFvIV5mds9Ct0yAHI",
+  apiKey: "AIzaSyC2QP8vOg4kuMKTLKHFvIV5mds9CtOyAHI",
   authDomain: "asha-computer-institute.firebaseapp.com",
   projectId: "asha-computer-institute",
   storageBucket: "asha-computer-institute.firebasestorage.app",
