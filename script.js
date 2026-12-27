@@ -62,6 +62,17 @@ function calculateStats(subjects = []) {
   return { max, obtained, percent, grade, status };
 }
 
+// ---------------- CONTACT INFO MODAL ----------------
+function openContactModal() {
+  document.getElementById("contactModal").classList.remove("hidden");
+}
+window.openContactModal = openContactModal;
+
+function closeContactModal() {
+  document.getElementById("contactModal").classList.add("hidden");
+}
+window.closeContactModal = closeContactModal;
+
 // ---------------- RESULT PORTAL ----------------
 async function handleResultLookup(e) {
   e.preventDefault();
@@ -79,6 +90,10 @@ async function handleResultLookup(e) {
     alert("Galat password!");
     return;
   }
+  if (!student.subjects || student.subjects.length === 0) {
+    alert("Is student ka result abhi upload nahi hua hai!");
+    return;
+  }
   renderMarksheet(student);
 }
 window.handleResultLookup = handleResultLookup;
@@ -90,7 +105,7 @@ function renderMarksheet(student) {
   document.getElementById("ms-name").textContent = student.name;
   document.getElementById("ms-roll").textContent = student.roll;
   document.getElementById("ms-batch").textContent = student.batch;
-  document.getElementById("ms-session").textContent = student.session;
+  document.getElementById("ms-session").textContent = student.session || "Pending";
 
   const tbody = document.getElementById("ms-subjects-body");
   tbody.innerHTML = "";
@@ -111,7 +126,6 @@ function renderMarksheet(student) {
   document.getElementById("ms-grade").textContent = stats.grade;
   document.getElementById("ms-status").textContent = stats.status;
 
-  // Generate QR Code pointing to current domain with ?roll=...&verify=1
   const qrContainer = document.getElementById("ms-qrcode");
   qrContainer.innerHTML = "";
   const verifyUrl = `${window.location.origin}${window.location.pathname}?roll=${encodeURIComponent(student.roll)}&verify=1`;
@@ -175,6 +189,10 @@ async function renderStudentNotes(batch) {
 
 function openOwnResult() {
   if (!activeStudent) return;
+  if (!activeStudent.subjects || activeStudent.subjects.length === 0) {
+    alert("Aapka result abhi publish nahi hua hai.");
+    return;
+  }
   showSection("result-portal");
   renderMarksheet(activeStudent);
 }
@@ -216,37 +234,109 @@ onAuthStateChanged(auth, async (user) => {
   }
 });
 
-async function saveStudent(e) {
+// 1. Separate Student Login Creation (No Marks Required)
+async function registerStudent(e) {
   e.preventDefault();
-  const roll = document.getElementById("a-roll").value.trim().toUpperCase();
-  const pass = document.getElementById("a-pass").value.trim();
-  const name = document.getElementById("a-name").value.trim();
-  const batch = document.getElementById("a-batch").value;
-  const session = document.getElementById("a-session").value.trim();
-  const marksRaw = document.getElementById("a-marks").value.trim();
+  const roll = document.getElementById("reg-roll").value.trim().toUpperCase();
+  const pass = document.getElementById("reg-pass").value.trim();
+  const name = document.getElementById("reg-name").value.trim();
+  const batch = document.getElementById("reg-batch").value;
+
+  const existing = cachedStudents.find(st => st.roll === roll);
+
+  await setDoc(doc(db, "students", roll), {
+    roll,
+    pass,
+    name,
+    batch,
+    session: existing?.session || "Pending",
+    subjects: existing?.subjects || []
+  });
+
+  e.target.reset();
+  await renderAdminTables();
+  alert(`Student ${roll} ka login ready ho gaya!`);
+}
+window.registerStudent = registerStudent;
+
+// 2. Fetch Student Info by Roll No for Result Update
+async function fetchStudentForResult() {
+  const roll = document.getElementById("res-admin-roll").value.trim().toUpperCase();
+  if (!roll) {
+    alert("Pehle Roll No daalo!");
+    return;
+  }
+
+  const snap = await getDoc(doc(db, "students", roll));
+  if (!snap.exists()) {
+    document.getElementById("fetched-student-info").classList.add("hidden");
+    alert("Is Roll No ka koi student nahi mila! Pehle upar Student Login banao.");
+    return;
+  }
+
+  const s = snap.data();
+  document.getElementById("fetched-name").textContent = s.name;
+  document.getElementById("fetched-batch").textContent = s.batch;
+  document.getElementById("fetched-student-info").classList.remove("hidden");
+
+  document.getElementById("res-admin-session").value = s.session && s.session !== "Pending" ? s.session : "";
+  document.getElementById("res-admin-marks").value = (s.subjects || []).map(sub => `${sub.name}:${sub.marks}`).join(", ");
+}
+window.fetchStudentForResult = fetchStudentForResult;
+
+// 3. Update Only Test Name & Marks
+async function updateStudentMarks(e) {
+  e.preventDefault();
+  const roll = document.getElementById("res-admin-roll").value.trim().toUpperCase();
+  if (!roll) {
+    alert("Pehle Roll No daalo aur Fetch Student dabao!");
+    return;
+  }
+
+  const existing = cachedStudents.find(st => st.roll === roll);
+  if (!existing) {
+    alert("Pehle Fetch Student dabao ya Student Login create karo!");
+    return;
+  }
+
+  const session = document.getElementById("res-admin-session").value.trim();
+  const marksRaw = document.getElementById("res-admin-marks").value.trim();
 
   const subjects = marksRaw.split(",").map(item => {
     const [subName, subMarks] = item.split(":");
     return { name: (subName || "Subject").trim(), marks: Number((subMarks || 0).trim()) };
   });
 
-  await setDoc(doc(db, "students", roll), { roll, pass, name, batch, session, subjects });
+  await setDoc(doc(db, "students", roll), {
+    ...existing,
+    session,
+    subjects
+  });
+
   e.target.reset();
-  document.getElementById("a-session").value = "Dec 2026";
+  document.getElementById("res-admin-roll").value = "";
+  document.getElementById("fetched-student-info").classList.add("hidden");
   await renderAdminTables();
-  alert(`Student ${roll} cloud me save ho gaya!`);
+  alert(`${roll} ka result (${session}) update ho gaya!`);
 }
-window.saveStudent = saveStudent;
+window.updateStudentMarks = updateStudentMarks;
 
 function editStudent(roll) {
   const s = cachedStudents.find(st => st.roll === roll);
   if (!s) return;
-  document.getElementById("a-roll").value = s.roll;
-  document.getElementById("a-pass").value = s.pass;
-  document.getElementById("a-name").value = s.name;
-  document.getElementById("a-batch").value = s.batch;
-  document.getElementById("a-session").value = s.session;
-  document.getElementById("a-marks").value = (s.subjects || []).map(sub => `${sub.name}:${sub.marks}`).join(", ");
+
+  document.getElementById("reg-roll").value = s.roll;
+  document.getElementById("reg-pass").value = s.pass;
+  document.getElementById("reg-name").value = s.name;
+  document.getElementById("reg-batch").value = s.batch;
+
+  document.getElementById("res-admin-roll").value = s.roll;
+  document.getElementById("fetched-name").textContent = s.name;
+  document.getElementById("fetched-batch").textContent = s.batch;
+  document.getElementById("fetched-student-info").classList.remove("hidden");
+  document.getElementById("res-admin-session").value = s.session && s.session !== "Pending" ? s.session : "";
+  document.getElementById("res-admin-marks").value = (s.subjects || []).map(sub => `${sub.name}:${sub.marks}`).join(", ");
+
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 window.editStudent = editStudent;
@@ -284,6 +374,7 @@ async function renderAdminTables() {
 
   const tbody = document.getElementById("admin-students-body");
   tbody.innerHTML = cachedStudents.map(s => {
+    const hasMarks = Array.isArray(s.subjects) && s.subjects.length > 0;
     const stats = calculateStats(s.subjects);
     return `
       <tr>
@@ -291,7 +382,8 @@ async function renderAdminTables() {
         <td>${s.name}</td>
         <td>${s.batch}</td>
         <td>${s.pass}</td>
-        <td>${stats.percent}% (${stats.grade})</td>
+        <td>${s.session || "Pending"}</td>
+        <td>${hasMarks ? `${stats.percent}% (${stats.grade})` : "Pending"}</td>
         <td>
           <button class="btn btn-primary btn-sm" onclick="editStudent('${s.roll}')">Edit</button>
           <button class="btn btn-danger" onclick="deleteStudent('${s.roll}')">Delete</button>
@@ -370,7 +462,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   if (!qrRoll) return;
 
   const snap = await getDoc(doc(db, "students", qrRoll.trim().toUpperCase()));
-  if (snap.exists()) {
+  if (snap.exists() && snap.data().subjects?.length) {
     showSection("result-portal");
     renderMarksheet(snap.data());
   }
