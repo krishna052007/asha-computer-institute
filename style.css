@@ -461,4 +461,19 @@ textarea:focus {
     border: 2px solid #000;
     box-shadow: none;
   }
+  body.printing-admission * {
+    visibility: hidden;
+  }
+  body.printing-admission #printAdmissionArea,
+  body.printing-admission #printAdmissionArea * {
+    visibility: visible;
+  }
+  body.printing-admission #printAdmissionArea {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    border: none !important;
+    box-shadow: none;
+  }
 }
