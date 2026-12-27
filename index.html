@@ -35,7 +35,7 @@
     <section id="home" class="page-section active">
       <div class="hero">
         <div class="hero-content">
-          <span class="pill">Admissions Open • 2026–27</span>
+          <span class="pill">Admissions Open • 2027–28</span>
           <h2>Build Your Career in Computer & IT Skills</h2>
           <p>Practical training for ADCA, DCA, and O Level with batch-wise study notes, student dashboards, and instant QR-verified results.</p>
           <div class="hero-actions">
@@ -47,7 +47,7 @@
 
       <div class="grid-3 courses-grid">
         <div class="card">
-          <h3>ADCA (1 Year)</h3>
+          <h3>ADCA (18 Months)</h3>
           <p>Advance Diploma in Computer Applications covering MS Office, Tally, Photoshop, HTML/CSS, and Internet.</p>
           <span class="tag">Batch: ADCA-2026</span>
         </div>
@@ -270,7 +270,7 @@
               <button type="submit" class="btn btn-primary full-width">Save Student & Result</button>
             </form>
           </div>
-
+          
           <!-- Upload Batch Notes -->
           <div class="card">
             <h3>Add Batch-Wise Notes</h3>
@@ -297,6 +297,43 @@
               </div>
               <button type="submit" class="btn btn-primary full-width">Publish Note</button>
             </form>
+          </div>
+        </div>
+        <!-- New Admission Form (Full Width Card) -->
+        <div class="card mt-20">
+          <h3>New Admission Entry (2027-28)</h3>
+          <form id="admissionForm" style="display:grid; gap:10px; max-width:500px; margin-top:12px;">
+            <input type="text" id="admName" placeholder="Student Full Name" required />
+            <input type="text" id="admFather" placeholder="Father's Name" required />
+            <input type="tel" id="admMobile" placeholder="Mobile Number" required />
+            <input type="date" id="admDob" required />
+            <select id="admCourse" required>
+              <option value="">Select Course</option>
+              <option value="ADCA (18 Months)">ADCA (18 Months)</option>
+              <option value="DCA (6 Months)">DCA (6 Months)</option>
+              <option value="O Level (1 Year)">O Level (1 Year)</option>
+            </select>
+            <input type="text" id="admBatch" placeholder="Batch Timing (e.g. 9:00 AM - 10:30 AM)" required />
+            <input type="text" id="admAddress" placeholder="Full Address" required />
+            <input type="number" id="admFeePaid" placeholder="Fee Paid Today (₹)" required />
+            <button type="submit" class="btn btn-primary">Submit & Generate Print Slip</button>
+          </form>
+        </div>
+
+        <!-- Printable Admission Receipt / Form -->
+        <div id="printAdmissionArea" class="card mt-20 hidden" style="border:2px solid #000; max-width:700px; margin:20px auto; color:#000;">
+          <div style="text-align:center; border-bottom:2px solid #000; padding-bottom:10px;">
+            <h2 style="margin:0;">ASHA COMPUTER INSTITUTE</h2>
+            <p style="margin:4px 0;">Admission Confirmation Form — Session 2027-28</p>
+          </div>
+          <div id="printAdmissionContent" style="margin-top:15px; line-height:1.9; font-size:15px;"></div>
+          <div style="display:flex; justify-content:space-between; margin-top:50px;">
+            <div>___________________<br />Student Signature</div>
+            <div>___________________<br />Authorized Signatory</div>
+          </div>
+          <div style="margin-top:20px; text-align:center;" class="no-print">
+            <button onclick="printAdmissionSlip()" class="btn btn-primary">Print Form</button>
+            <button onclick="document.getElementById('printAdmissionArea').classList.add('hidden')" class="btn btn-outline">Close</button>
           </div>
         </div>
 
