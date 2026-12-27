@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asha Computer Institute | Student, Admin & Result Portal</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- QR Code Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header class="navbar no-print">
+    <div class="container nav-flex">
+      <div class="brand" onclick="showSection('home')">
+        <span class="brand-badge">ACI</span>
+        <div>
+          <h1>Asha Computer Institute</h1>
+          <small>ADCA • DCA • O Level</small>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <button class="nav-btn active" data-target="home" onclick="showSection('home')">Home</button>
+        <button class="nav-btn" data-target="result-portal" onclick="showSection('result-portal')">Result Portal</button>
+        <button class="nav-btn" data-target="student-portal" onclick="showSection('student-portal')">Student Portal</button>
+        <button class="nav-btn" data-target="admin-portal" onclick="showSection('admin-portal')">Admin Portal</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. HOME / LANDING PAGE -->
+    <section id="home" class="page-section active">
+      <div class="hero">
+        <div class="hero-content">
+          <span class="pill">Admissions Open • 2026–27</span>
+          <h2>Build Your Career in Computer & IT Skills</h2>
+          <p>Practical training for ADCA, DCA, and O Level with batch-wise study notes, student dashboards, and instant QR-verified results.</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" onclick="showSection('result-portal')">Verify Result</button>
+            <button class="btn btn-outline hero-outline" onclick="showSection('student-portal')">Student Login</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3 courses-grid">
+        <div class="card">
+          <h3>ADCA (1 Year)</h3>
+          <p>Advance Diploma in Computer Applications covering MS Office, Tally, Photoshop, HTML/CSS, and Internet.</p>
+          <span class="tag">Batch: ADCA-2026</span>
+        </div>
+        <div class="card">
+          <h3>DCA (6 Months)</h3>
+          <p>Diploma in Computer Applications focused on fundamentals, typing, office automation, and practical projects.</p>
+          <span class="tag">Batch: DCA-2026</span>
+        </div>
+        <div class="card">
+          <h3>O Level (1 Year)</h3>
+          <p>IT Tools, Web Designing, Python Programming, and IoT with complete exam preparation and mock notes.</p>
+          <span class="tag">Batch: OLEVEL-2026</span>
+        </div>
+      </div>
+
+      <!-- ACHIEVEMENTS / PASSOUT STUDENTS -->
+      <div class="achievements-section">
+        <h2 class="section-title">Our Star Achievers & Passout Students</h2>
+        <p class="muted center-text">Proud students who completed ADCA, DCA, and O Level with top grades.</p>
+
+        <div class="grid-3 achievements-grid">
+          <div class="card achiever-card">
+            <img src="images/rahul.jpg" alt="Rahul Verma" class="achiever-photo" />
+            <h3>Rahul Verma</h3>
+            <span class="tag">ADCA-2025 • 91%</span>
+            <p class="muted card-note">Top Scorer • Tally & MS Office</p>
+          </div>
+
+          <div class="card achiever-card">
+            <img src="images/priya.jpg" alt="Priya Sharma" class="achiever-photo" />
+            <h3>Priya Sharma</h3>
+            <span class="tag">DCA-2025 • 88%</span>
+            <p class="muted card-note">Best Practical Project Award</p>
+          </div>
+
+          <div class="card achiever-card">
+            <img src="images/neha.jpeg" alt="Neha Tiwari" class="achiever-photo" loading="lazy" />
+            <h3>Neha Tiwari</h3>
+            <span class="tag">ADCA-2026 • 93%</span>
+            <p class="muted card-note">Top Scorer • Web Design</p>
+          </div>
+
+          <div class="card achiever-card">
+            <img src="images/amit.jpg" alt="Amit Gupta" class="achiever-photo" />
+            <h3>Amit Gupta</h3>
+            <span class="tag">O Level • A Grade</span>
+            <p class="muted card-note">Passed in First Attempt</p>
+          </div>
+        </div>
+      </div>
+      
+    </section>
+
+    <!-- 2. RESULT PORTAL -->
+    <section id="result-portal" class="page-section">
+      <div class="card login-card no-print" id="result-login-box">
+        <h2>Result Verification Portal</h2>
+        <p class="muted">Enter your Roll Number and Password, or scan the QR code on your report card.</p>
+        <form onsubmit="handleResultLookup(event)">
+          <div class="form-group">
+            <label for="res-roll">Roll Number</label>
+            <input type="text" id="res-roll" placeholder="e.g. ACI101" required />
+          </div>
+          <div class="form-group">
+            <label for="res-pass">Result Password</label>
+            <input type="password" id="res-pass" placeholder="Enter password" required />
+          </div>
+          <button type="submit" class="btn btn-primary full-width">View Result</button>
+        </form>
+        <div class="demo-hint">
+          Enter Roll No & Password provided by Asha Computer Institute
+        </div>
+      </div>
+
+      <!-- Printable Marksheet -->
+      <div id="marksheet-container" class="hidden">
+        <div class="card marksheet" id="printable-marksheet">
+          <div class="ms-header">
+            <div>
+              <h2>ASHA COMPUTER INSTITUTE</h2>
+              <p>Official Digital Marksheet & Verification Certificate</p>
+            </div>
+            <div id="ms-qrcode" class="qr-box"></div>
+          </div>
+
+          <div class="ms-student-info">
+            <div><strong>Student Name:</strong> <span id="ms-name"></span></div>
+            <div><strong>Roll Number:</strong> <span id="ms-roll"></span></div>
+            <div><strong>Course / Batch:</strong> <span id="ms-batch"></span></div>
+            <div><strong>Exam Session:</strong> <span id="ms-session"></span></div>
+          </div>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Subject</th>
+                <th>Max Marks</th>
+                <th>Obtained Marks</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="ms-subjects-body"></tbody>
+          </table>
+
+          <div class="ms-summary">
+            <div><strong>Total:</strong> <span id="ms-total"></span></div>
+            <div><strong>Percentage:</strong> <span id="ms-percent"></span>%</div>
+            <div><strong>Grade:</strong> <span id="ms-grade" class="badge-grade"></span></div>
+            <div><strong>Final Status:</strong> <span id="ms-status"></span></div>
+          </div>
+          <p class="ms-note">Scan the QR code above to verify this result directly on our official portal.</p>
+        </div>
+
+        <div class="action-bar no-print">
+          <button class="btn btn-primary" onclick="window.print()">Print / Save as PDF</button>
+          <button class="btn btn-outline" onclick="closeMarksheet()">Check Another Result</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. STUDENT PORTAL -->
+    <section id="student-portal" class="page-section">
+      <div class="card login-card" id="student-login-box">
+        <h2>Student Portal Login</h2>
+        <p class="muted">Sign in with the ID and Password provided by the institute.</p>
+        <form onsubmit="handleStudentLogin(event)">
+          <div class="form-group">
+            <label for="stu-id">Student Roll Number / ID</label>
+            <input type="text" id="stu-id" placeholder="e.g. ACI101" required />
+          </div>
+          <div class="form-group">
+            <label for="stu-pass">Password</label>
+            <input type="password" id="stu-pass" placeholder="Enter password" required />
+          </div>
+          <button type="submit" class="btn btn-primary full-width">Sign In</button>
+        </form>
+      </div>
+
+      <div id="student-dashboard" class="hidden">
+        <div class="dash-header card">
+          <div>
+            <h2 id="stu-welcome">Welcome!</h2>
+            <p class="muted">Batch: <b id="stu-dash-batch"></b> | Roll No: <b id="stu-dash-roll"></b></p>
+          </div>
+          <div class="hero-actions">
+            <button class="btn btn-primary" onclick="openOwnResult()">View My Result</button>
+            <button class="btn btn-outline" onclick="logoutStudent()">Logout</button>
+          </div>
+        </div>
+
+        <h3>Batch Study Material & Notes</h3>
+        <div id="student-notes-list" class="grid-2"></div>
+      </div>
+    </section>
+
+    <!-- 4. ADMIN PORTAL -->
+    <section id="admin-portal" class="page-section">
+      <div class="card login-card" id="admin-login-box">
+        <h2>Admin Portal Login</h2>
+        <p class="muted">Manage students, edit marks/results, and upload batch notes.</p>
+        <form onsubmit="handleAdminLogin(event)">
+          <div class="form-group">
+            <label for="adm-user">Admin Email</label>
+            <input type="email" id="adm-user" placeholder="admin@ashacomputer.in" required />
+          </div>
+          <div class="form-group">
+            <label for="adm-pass">Admin Password</label>
+            <input type="password" id="adm-pass" placeholder="Enter Firebase Auth password" required />
+          </div>
+          <button type="submit" class="btn btn-primary full-width">Login to Dashboard</button>
+        </form>
+      </div>
+
+      <div id="admin-dashboard" class="hidden">
+        <div class="dash-header card">
+          <div>
+            <h2>Admin Control Panel</h2>
+            <p class="muted">Add/Edit Students, Results, QR Codes & Batch Notes</p>
+          </div>
+          <button class="btn btn-outline" onclick="logoutAdmin()">Logout</button>
+        </div>
+
+        <div class="grid-2">
+          <!-- Add / Edit Student -->
+          <div class="card">
+            <h3 id="student-form-title">Add / Edit Student & Result</h3>
+            <form onsubmit="saveStudent(event)">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="a-roll">Roll No / Student ID</label>
+                  <input type="text" id="a-roll" placeholder="e.g. ACI103" required />
+                </div>
+                <div class="form-group">
+                  <label for="a-pass">Password (Login & Result)</label>
+                  <input type="text" id="a-pass" placeholder="e.g. pass123" required />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="a-name">Student Name</label>
+                  <input type="text" id="a-name" placeholder="Full Name" required />
+                </div>
+                <div class="form-group">
+                  <label for="a-batch">Batch</label>
+                  <select id="a-batch">
+                    <option value="ADCA-2026">ADCA-2026</option>
+                    <option value="DCA-2026">DCA-2026</option>
+                    <option value="OLEVEL-2026">OLEVEL-2026</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="a-session">Exam Session</label>
+                <input type="text" id="a-session" value="Dec 2026" required />
+              </div>
+              <div class="form-group">
+                <label for="a-marks">Subject Marks (Format: Subject:Marks, comma separated)</label>
+                <input type="text" id="a-marks" placeholder="MS Office:88, Tally:82, HTML:91" required />
+              </div>
+              <button type="submit" class="btn btn-primary full-width">Save Student & Result</button>
+            </form>
+          </div>
+
+          <!-- Upload Batch Notes -->
+          <div class="card">
+            <h3>Add Batch-Wise Notes</h3>
+            <form onsubmit="saveNote(event)">
+              <div class="form-group">
+                <label for="n-batch">Select Batch</label>
+                <select id="n-batch">
+                  <option value="ADCA-2026">ADCA-2026</option>
+                  <option value="DCA-2026">DCA-2026</option>
+                  <option value="OLEVEL-2026">OLEVEL-2026</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="n-title">Note Title / Topic</label>
+                <input type="text" id="n-title" placeholder="e.g. MS Excel Formulas PDF" required />
+              </div>
+              <div class="form-group">
+                <label for="n-desc">Description / Syllabus Details</label>
+                <textarea id="n-desc" rows="3" placeholder="What to study in this module..." required></textarea>
+              </div>
+              <div class="form-group">
+                <label for="n-link">PDF / Google Drive Link (Optional)</label>
+                <input type="url" id="n-link" placeholder="https://drive.google.com/..." />
+              </div>
+              <button type="submit" class="btn btn-primary full-width">Publish Note</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Students Table -->
+        <div class="card mt-20">
+          <h3>Registered Students & Results</h3>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Roll No</th>
+                  <th>Name</th>
+                  <th>Batch</th>
+                  <th>Password</th>
+                  <th>Percentage</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-students-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Notes Table -->
+        <div class="card mt-20">
+          <h3>Published Batch Notes</h3>
+          <div id="admin-notes-list" class="grid-2"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer no-print">
+    <p>© 2026 Asha Computer Institute. All rights reserved.</p>
+  </footer>
+
+  <script type="module" src="script.js"></script>
+  
+</body>
+</html>
