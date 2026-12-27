@@ -25,6 +25,7 @@
         <button class="nav-btn" data-target="result-portal" onclick="showSection('result-portal')">Result Portal</button>
         <button class="nav-btn" data-target="student-portal" onclick="showSection('student-portal')">Student Portal</button>
         <button class="nav-btn" data-target="admin-portal" onclick="showSection('admin-portal')">Admin Portal</button>
+        <button class="nav-btn" onclick="openContactModal()">📞 Contact</button>
       </nav>
     </div>
   </header>
@@ -98,7 +99,6 @@
           </div>
         </div>
       </div>
-      
     </section>
 
     <!-- 2. RESULT PORTAL -->
@@ -225,56 +225,82 @@
         <div class="dash-header card">
           <div>
             <h2>Admin Control Panel</h2>
-            <p class="muted">Add/Edit Students, Results, QR Codes & Batch Notes</p>
+            <p class="muted">Student Login, Result/Marks Update, Admissions & Batch Notes</p>
           </div>
           <button class="btn btn-outline" onclick="logoutAdmin()">Logout</button>
         </div>
 
         <div class="grid-2">
-          <!-- Add / Edit Student -->
+          <!-- 1. Separate Student Login Creation -->
           <div class="card">
-            <h3 id="student-form-title">Add / Edit Student & Result</h3>
-            <form onsubmit="saveStudent(event)">
+            <h3>1. Create / Edit Student Login</h3>
+            <p class="muted">Sirf login aur batch setup — marks baad mein alag se daal sakte ho.</p>
+            <form onsubmit="registerStudent(event)">
               <div class="form-row">
                 <div class="form-group">
-                  <label for="a-roll">Roll No / Student ID</label>
-                  <input type="text" id="a-roll" placeholder="e.g. ACI103" required />
+                  <label for="reg-roll">Roll No / Student ID</label>
+                  <input type="text" id="reg-roll" placeholder="e.g. ACI103" required />
                 </div>
                 <div class="form-group">
-                  <label for="a-pass">Password (Login & Result)</label>
-                  <input type="text" id="a-pass" placeholder="e.g. pass123" required />
+                  <label for="reg-pass">Password (Login & Result)</label>
+                  <input type="text" id="reg-pass" placeholder="e.g. pass123" required />
                 </div>
               </div>
               <div class="form-row">
                 <div class="form-group">
-                  <label for="a-name">Student Name</label>
-                  <input type="text" id="a-name" placeholder="Full Name" required />
+                  <label for="reg-name">Student Name</label>
+                  <input type="text" id="reg-name" placeholder="Full Name" required />
                 </div>
                 <div class="form-group">
-                  <label for="a-batch">Batch</label>
-                  <select id="a-batch">
+                  <label for="reg-batch">Batch</label>
+                  <select id="reg-batch">
                     <option value="ADCA-2026">ADCA-2026</option>
                     <option value="DCA-2026">DCA-2026</option>
                     <option value="OLEVEL-2026">OLEVEL-2026</option>
                   </select>
                 </div>
               </div>
-              <div class="form-group">
-                <label for="a-session">Exam Session</label>
-                <input type="text" id="a-session" value="Dec 2026" required />
-              </div>
-              <div class="form-group">
-                <label for="a-marks">Subject Marks (Format: Subject:Marks, comma separated)</label>
-                <input type="text" id="a-marks" placeholder="MS Office:88, Tally:82, HTML:91" required />
-              </div>
-              <button type="submit" class="btn btn-primary full-width">Save Student & Result</button>
+              <button type="submit" class="btn btn-primary full-width">Save Student Login</button>
             </form>
           </div>
-          
-          <!-- Upload Batch Notes -->
+
+          <!-- 2. Separate Result / Marks Update -->
           <div class="card">
-            <h3>Add Batch-Wise Notes</h3>
-            <form onsubmit="saveNote(event)">
+            <h3>2. Add / Update Result & Marks</h3>
+            <p class="muted">Roll No daal kar Fetch dabao, phir Test Name aur Marks update karo.</p>
+            <div class="form-row" style="align-items:end;">
+              <div class="form-group">
+                <label for="res-admin-roll">Roll No</label>
+                <input type="text" id="res-admin-roll" placeholder="e.g. ACI103" />
+              </div>
+              <div class="form-group">
+                <button type="button" class="btn btn-outline full-width" onclick="fetchStudentForResult()">Fetch Student</button>
+              </div>
+            </div>
+
+            <div id="fetched-student-info" class="demo-hint hidden" style="text-align:left; margin-top:0; margin-bottom:14px;">
+              <strong>Name:</strong> <span id="fetched-name"></span> | <strong>Batch:</strong> <span id="fetched-batch"></span>
+            </div>
+
+            <form onsubmit="updateStudentMarks(event)">
+              <div class="form-group">
+                <label for="res-admin-session">Test / Exam Name</label>
+                <input type="text" id="res-admin-session" placeholder="e.g. Mid-Term Test 1 / Dec 2026" required />
+              </div>
+              <div class="form-group">
+                <label for="res-admin-marks">Subject Marks (Format: Subject:Marks, comma separated)</label>
+                <input type="text" id="res-admin-marks" placeholder="MS Office:88, Tally:82, HTML:91" required />
+              </div>
+              <button type="submit" class="btn btn-primary full-width">Update Marks / Result</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Upload Batch Notes -->
+        <div class="card mt-20">
+          <h3>Add Batch-Wise Notes</h3>
+          <form onsubmit="saveNote(event)">
+            <div class="form-row">
               <div class="form-group">
                 <label for="n-batch">Select Batch</label>
                 <select id="n-batch">
@@ -287,22 +313,23 @@
                 <label for="n-title">Note Title / Topic</label>
                 <input type="text" id="n-title" placeholder="e.g. MS Excel Formulas PDF" required />
               </div>
-              <div class="form-group">
-                <label for="n-desc">Description / Syllabus Details</label>
-                <textarea id="n-desc" rows="3" placeholder="What to study in this module..." required></textarea>
-              </div>
-              <div class="form-group">
-                <label for="n-link">PDF / Google Drive Link (Optional)</label>
-                <input type="url" id="n-link" placeholder="https://drive.google.com/..." />
-              </div>
-              <button type="submit" class="btn btn-primary full-width">Publish Note</button>
-            </form>
-          </div>
+            </div>
+            <div class="form-group">
+              <label for="n-desc">Description / Syllabus Details</label>
+              <textarea id="n-desc" rows="3" placeholder="What to study in this module..." required></textarea>
+            </div>
+            <div class="form-group">
+              <label for="n-link">PDF / Google Drive Link (Optional)</label>
+              <input type="url" id="n-link" placeholder="https://drive.google.com/..." />
+            </div>
+            <button type="submit" class="btn btn-primary full-width">Publish Note</button>
+          </form>
         </div>
-        <!-- New Admission Form (Full Width Card) -->
+
+        <!-- New Admission Entry (2027-28) -->
         <div class="card mt-20">
           <h3>New Admission Entry (2027-28)</h3>
-          <form id="admissionForm" style="display:grid; gap:10px; max-width:500px; margin-top:12px;">
+          <form id="admissionForm" style="display:grid; gap:10px; max-width:540px; margin-top:12px;">
             <input type="text" id="admName" placeholder="Student Full Name" required />
             <input type="text" id="admFather" placeholder="Father's Name" required />
             <input type="tel" id="admMobile" placeholder="Mobile Number" required />
@@ -332,8 +359,8 @@
             <div>___________________<br />Authorized Signatory</div>
           </div>
           <div style="margin-top:20px; text-align:center;" class="no-print">
-            <button onclick="printAdmissionSlip()" class="btn btn-primary">Print Form</button>
-            <button onclick="document.getElementById('printAdmissionArea').classList.add('hidden')" class="btn btn-outline">Close</button>
+            <button type="button" onclick="printAdmissionSlip()" class="btn btn-primary">Print Form</button>
+            <button type="button" onclick="document.getElementById('printAdmissionArea').classList.add('hidden')" class="btn btn-outline">Close</button>
           </div>
         </div>
 
@@ -348,6 +375,7 @@
                   <th>Name</th>
                   <th>Batch</th>
                   <th>Password</th>
+                  <th>Test / Session</th>
                   <th>Percentage</th>
                   <th>Actions</th>
                 </tr>
@@ -371,7 +399,40 @@
     <p>© 2026 Asha Computer Institute. All rights reserved.</p>
   </footer>
 
+  <!-- Contact Info Modal -->
+  <div id="contactModal" class="modal-overlay hidden" onclick="closeContactModal()">
+    <div class="card modal-box" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Contact Asha Computer Institute</h3>
+        <button type="button" class="modal-close" onclick="closeContactModal()">×</button>
+      </div>
+      <div class="contact-list">
+        <div class="contact-item">
+          <span class="contact-icon">📞</span>
+          <div>
+            <strong>Mobile Number</strong>
+            <p><a href="tel:+919876543210">+91 98765 43210</a></p>
+          </div>
+        </div>
+        <div class="contact-item">
+          <span class="contact-icon">✉️</span>
+          <div>
+            <strong>Email</strong>
+            <p><a href="mailto:ashacomputerinstitute@gmail.com">ashacomputerinstitute@gmail.com</a></p>
+          </div>
+        </div>
+        <div class="contact-item">
+          <span class="contact-icon">📍</span>
+          <div>
+            <strong>Address</strong>
+            <p>Asha Computer Institute, Kanpur, Uttar Pradesh</p>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary full-width mt-20" onclick="closeContactModal()">Close</button>
+    </div>
+  </div>
+
   <script type="module" src="script.js"></script>
-  
 </body>
 </html>
